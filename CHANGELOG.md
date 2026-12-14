@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Build with Go 1.26.12 (`go.mod` now says `go 1.26.12`, up from `go 1.24.0`). Anyone building from source needs Go 1.26.12 or newer; builder images that set `GOTOOLCHAIN=local`, such as the official `golang:*` images, won't download a newer toolchain and fail with `go.mod requires go >= 1.26.12`. Release binaries now need macOS 12 or newer. The new `go` line also switches on the Go 1.25 and 1.26 `GODEBUG` defaults; the one that reaches txbuild is `urlstrictcolons`, so `url.Parse` now rejects malformed hosts such as `host:1:2` in scanner URLs.
+- Build with Go 1.26.12 (`go.mod` now says `go 1.26.12`, up from `go 1.24.0`). Anyone building from source needs Go 1.26.12 or newer; builder images that set `GOTOOLCHAIN=local`, such as the official `golang:*` images, won't download a newer toolchain and fail with `go.mod requires go >= 1.26.12`. Release binaries now need macOS 12 or newer. The new `go` line also switches on the Go 1.25 and 1.26 `GODEBUG` defaults; the one that changes txbuild's behaviour is `urlstrictcolons`: `--rpc-url`/`--scan-url` values with extra colons in the host (e.g. `http://host:1:2`) are now rejected when parsed instead of when dialled.
 - Release builds pass `--locked`, so the committed `Cargo.lock` is what gets built.
 - Move the Docker test harness to testcontainers-go v0.45.0 and the `moby/moby` client and API modules, replacing `docker/docker`. This only affects tests.
 
