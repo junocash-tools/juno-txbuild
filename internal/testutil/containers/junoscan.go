@@ -9,8 +9,9 @@ import (
 	"runtime"
 	"time"
 
-	build "github.com/docker/docker/api/types/build"
-	"github.com/docker/go-connections/nat"
+	build "github.com/moby/moby/api/types/build"
+	"github.com/moby/moby/client"
+	ocispec "github.com/opencontainers/image-spec/specs-go/v1"
 	"github.com/testcontainers/testcontainers-go"
 	"github.com/testcontainers/testcontainers-go/wait"
 )
@@ -78,8 +79,8 @@ func StartJunoScan(ctx context.Context, jd *Junocashd, cfg JunoScanConfig) (*Jun
 			BuildArgs: map[string]*string{
 				"JUNO_SCAN_VERSION": &version,
 			},
-			BuildOptionsModifier: func(opts *build.ImageBuildOptions) {
-				opts.Platform = "linux/amd64"
+			BuildOptionsModifier: func(opts *client.ImageBuildOptions) {
+				opts.Platforms = []ocispec.Platform{{OS: "linux", Architecture: "amd64"}}
 				opts.Version = build.BuilderBuildKit
 			},
 		},
@@ -87,7 +88,7 @@ func StartJunoScan(ctx context.Context, jd *Junocashd, cfg JunoScanConfig) (*Jun
 		Cmd:          cmd,
 		// A wrong or missing token gets 401, which still proves the API is up.
 		WaitingFor: wait.ForHTTP("/v1/health").
-			WithPort(nat.Port("8080/tcp")).
+			WithPort("8080/tcp").
 			WithStatusCodeMatcher(func(status int) bool {
 				return status == http.StatusOK || status == http.StatusUnauthorized
 			}).
@@ -114,7 +115,7 @@ func StartJunoScan(ctx context.Context, jd *Junocashd, cfg JunoScanConfig) (*Jun
 		_ = c.Terminate(ctx)
 		return nil, err
 	}
-	port, err := c.MappedPort(ctx, nat.Port("8080/tcp"))
+	port, err := c.MappedPort(ctx, "8080/tcp")
 	if err != nil {
 		_ = c.Terminate(ctx)
 		return nil, err

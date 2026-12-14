@@ -10,9 +10,10 @@ import (
 	"runtime"
 	"time"
 
-	build "github.com/docker/docker/api/types/build"
-	"github.com/docker/docker/pkg/stdcopy"
-	"github.com/docker/go-connections/nat"
+	"github.com/moby/moby/api/pkg/stdcopy"
+	build "github.com/moby/moby/api/types/build"
+	"github.com/moby/moby/client"
+	ocispec "github.com/opencontainers/image-spec/specs-go/v1"
 	"github.com/testcontainers/testcontainers-go"
 	"github.com/testcontainers/testcontainers-go/wait"
 )
@@ -47,8 +48,8 @@ func StartJunocashd(ctx context.Context, extraArgs ...string) (*Junocashd, error
 			BuildArgs: map[string]*string{
 				"JUNOCASH_VERSION": &version,
 			},
-			BuildOptionsModifier: func(opts *build.ImageBuildOptions) {
-				opts.Platform = "linux/amd64"
+			BuildOptionsModifier: func(opts *client.ImageBuildOptions) {
+				opts.Platforms = []ocispec.Platform{{OS: "linux", Architecture: "amd64"}}
 				opts.Version = build.BuilderBuildKit
 			},
 		},
@@ -66,7 +67,7 @@ func StartJunocashd(ctx context.Context, extraArgs ...string) (*Junocashd, error
 			"-rpcuser=" + rpcUser,
 			"-rpcpassword=" + rpcPass,
 		}, extraArgs...),
-		WaitingFor: wait.ForListeningPort(nat.Port("8232/tcp")).WithStartupTimeout(3 * time.Minute),
+		WaitingFor: wait.ForListeningPort("8232/tcp").WithStartupTimeout(3 * time.Minute),
 	}
 
 	if os.Getenv("JUNO_TEST_LOG") != "" {
@@ -90,7 +91,7 @@ func StartJunocashd(ctx context.Context, extraArgs ...string) (*Junocashd, error
 		return nil, err
 	}
 
-	rpcPort, err := c.MappedPort(ctx, nat.Port("8232/tcp"))
+	rpcPort, err := c.MappedPort(ctx, "8232/tcp")
 	if err != nil {
 		_ = c.Terminate(ctx)
 		return nil, err
