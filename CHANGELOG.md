@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Build with Go 1.26.12 (`go.mod` now says `go 1.26.12`, up from `go 1.24.0`). Anyone building from source needs Go 1.26.12 or newer; builder images that set `GOTOOLCHAIN=local`, such as the official `golang:*` images, won't download a newer toolchain and fail with `go.mod requires go >= 1.26.12`. Release binaries now need macOS 12 or newer. The new `go` line also switches on the Go 1.25 and 1.26 `GODEBUG` defaults; the one that reaches txbuild is `urlstrictcolons`, so `url.Parse` now rejects malformed hosts such as `host:1:2` in scanner URLs.
+- Release builds pass `--locked`, so the committed `Cargo.lock` is what gets built.
+- Move the Docker test harness to testcontainers-go v0.45.0 and the `moby/moby` client and API modules, replacing `docker/docker`. This only affects tests.
+
 ## v1.8.0 (2026-10-01)
 
 - Add opt-in change splitting to `send-many` and `rebalance` through `--split-change <n>` and `--split-change-min-zat <zat>` (Go: `PlanConfig.SplitChange`, `PlanConfig.SplitChangeMinZat`, `PlanReport.ChangeNotes`). The change is spread over up to `n` notes paid to the change address so a hot wallet keeps enough notes to fund parallel withdrawals. The split notes are appended to `outputs` after the requested outputs; the signer's change output keeps the remainder. The count is lowered until each piece clears the minimum and the fee stays within 200 outputs and 10,000,000 zat. The JSON envelope reports `selection.change_notes` when enabled.
